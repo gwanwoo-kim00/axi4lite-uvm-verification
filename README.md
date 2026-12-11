@@ -15,6 +15,7 @@ LED · 스위치 · 타이머 · 인터럽트를 가진 AXI4-Lite 슬레이브 �
 - Tools: Synopsys VCS · Verdi · URG, Vivado / Vitis 2020.2, Python
 - 역할: 검증 환경 · 테스트 시나리오 · 디버깅 · SoC 통합은 직접 수행, RTL은 AI 도움을 받아 작성
 - 보드 동작 영상: 6. SoC 통합 참고
+- 발표 자료: [docs/axi4lite-uvm-verification_presentation.pdf](docs/axi4lite-uvm-verification_presentation.pdf)
 
 ---
 
@@ -124,7 +125,7 @@ rtl/    DUT (버그 B1~B5 ifdef)
 tb/     UVM env, agent, RAL, SVA, coverage, tests/
 sim/    Makefile, filelist, regress.py
 board/  보드용 RTL, xdc, C 드라이버
-docs/   스펙, 검증 계획, 발표 자료
+docs/   스펙, 검증 계획, 발표 자료(PDF)
 images/ README 이미지
 ```
 
