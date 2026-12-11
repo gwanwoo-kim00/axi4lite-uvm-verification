@@ -13,7 +13,7 @@ LED · 스위치 · 타이머 · 인터럽트를 가진 AXI4-Lite 슬레이브 �
 | 보드 | Basys3 (Artix-7), MicroBlaze + AXI INTC, 폴링 · 인터럽트 C 드라이버 |
 
 - Tools: Synopsys VCS · Verdi · URG, Vivado / Vitis 2020.2, Python
-- 역할: 검증 환경 · 테스트 시나리오 · 디버깅 · SoC 통합은 직접 수행, RTL은 AI 도움을 받아 작성
+- 역할: 검증 환경 · 테스트 시나리오 · 디버깅 · SoC 통합
 - 보드 동작 영상: 6. SoC 통합 참고
 - 발표 자료: [docs/axi4lite-uvm-verification_presentation.pdf](docs/axi4lite-uvm-verification_presentation.pdf)
 
