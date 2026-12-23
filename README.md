@@ -138,7 +138,7 @@ docs/   스펙, 검증 계획, 발표 자료(PDF)
 images/ README 이미지
 ```
 
-## 9. 인사이트
+## 9. 고찰
 
 - 에러 0은 검증 완료가 아님. 기능 커버리지 100%에서도 assertion 4개는 실제로 한 번도 검사되지 않았음
 - random과 directed는 서로 보완 관계. W1C 버그(B5)는 random이 놓치고 타이머 directed test만 검출
