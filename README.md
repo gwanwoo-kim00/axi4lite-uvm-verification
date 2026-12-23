@@ -13,7 +13,7 @@ LED · 스위치 · 타이머 · 인터럽트를 가진 AXI4-Lite 슬레이브 �
 | 보드 | Basys3 (Artix-7), MicroBlaze + AXI INTC, 폴링 · 인터럽트 C 드라이버 |
 
 - Tools: Synopsys VCS · Verdi · URG, Vivado / Vitis 2020.2, Python
-- 역할: 검증 환경 · 테스트 시나리오 · 디버깅 · SoC 통합
+- 역할: 검증 코드 핵심부 작성 · 시뮬레이션 · 결과 분석 · SoC 통합 (RTL · 스크립트는 AI 활용, 자세한 분담은 9장)
 - 보드 동작 영상: 6. SoC 통합 참고
 - 발표 자료: [docs/axi4lite-uvm-verification_presentation.pdf](docs/axi4lite-uvm-verification_presentation.pdf)
 
@@ -129,7 +129,23 @@ docs/   스펙, 검증 계획, 발표 자료(PDF)
 images/ README 이미지
 ```
 
-## 9. 한계와 다음 단계
+## 9. 개발 방식 (AI 활용)
+
+RTL과 스크립트는 AI로 작성하고, 검증 코드는 AI가 만든 뼈대와 힌트를 바탕으로 핵심 부분을 직접 채웠습니다.
+
+| 영역 | AI 작성 | 직접 작성 · 수행 |
+|---|---|---|
+| 스펙 · RTL | 스펙 초안, RTL, 버그 5종 코드 | VCS 시뮬레이션, Basys3 보드 동작 확인 |
+| SVA 8개 | AW 채널 규칙 2개 (예시) | W · B · R · BRESP 규칙 6개 (`a_b_hold`가 B3 검출) |
+| 타이머 test | 뼈대, 핀 · one-shot 시나리오 | W1C · auto-reload · 인터럽트 마스크 시나리오 (W1C가 B5 검출) |
+| monitor · 커버리지 | 뼈대, 예시 coverpoint | W · B · AR · R 핸드셰이크 조건, 레지스터 · WSTRB bins, cross |
+| RAL | 모델 뼈대, adapter, 스코어보드 | LED · SW · AUTO · COUNT · DONE 필드 접근 규칙 |
+| 파이프라인 driver | 뼈대, AW · B 스레드 | W 스레드, read 분기, factory override |
+| 회귀 · SoC | `regress.py`, C 드라이버 | 회귀 22회 실행, Vivado · Vitis 통합 |
+
+**AI 결과물 확인 방법**: 버그 5종 주입으로 검출 능력 확인, SVA로 프로토콜 확인, URG의 실제 검사 횟수(Real Successes)로 vacuous pass 확인
+
+## 10. 한계와 다음 단계
 - read 채널도 동시 전송하도록 driver 확장
 - AXI GPIO (PG144) · AXI Timer (PG079) 실제 스펙 기준 재검증
 - 테스트별 커버리지 merge, 타이머 경계값 시나리오 추가
