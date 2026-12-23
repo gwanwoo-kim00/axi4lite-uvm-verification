@@ -13,9 +13,22 @@ LED · 스위치 · 타이머 · 인터럽트를 가진 AXI4-Lite 슬레이브 �
 | 보드 | Basys3 (Artix-7), MicroBlaze + AXI INTC, 폴링 · 인터럽트 C 드라이버 |
 
 - Tools: Synopsys VCS · Verdi · URG, Vivado / Vitis 2020.2, Python
-- 역할: 검증 코드 핵심부 작성 · 시뮬레이션 · 결과 분석 · SoC 통합 (RTL · 스크립트는 AI 활용, 자세한 분담은 9장)
+- 역할: 검증 코드 핵심부 작성 · 시뮬레이션 · 결과 분석 · SoC 통합 (RTL · 스크립트는 AI 활용, 자세한 분담은 10장)
 - 보드 동작 영상: 6. SoC 통합 참고
 - 발표 자료: [docs/axi4lite-uvm-verification_presentation.pdf](docs/axi4lite-uvm-verification_presentation.pdf)
+
+## 선택 이유와 목표
+
+**선택 이유**
+- AXI4-Lite는 SoC에서 CPU가 주변장치를 제어할 때 널리 쓰는 버스
+- 블록 검증에서 끝내지 않고 SoC 통합과 보드 동작까지 한 번에 경험하기 위함
+
+| 목표 | 결과 |
+|---|---|
+| AXI 규칙과 레지스터 동작을 자동으로 검사하는 UVM 환경 구성 | SVA 8개 + RAL 스코어보드, 회귀 22회 ALL GOOD |
+| 검증 환경이 실제로 버그를 잡는지 확인 | 주입 버그 5 / 5 검출 |
+| 검사가 실제로 실행됐는지 확인 | 검사되지 않던 assertion 4개 발견, 쓰기 채널 보완으로 ASSERT 81.82% |
+| 검증한 RTL을 CPU와 연결해 보드에서 동작 | MicroBlaze에서 폴링·인터럽트 드라이버로 동작 확인 |
 
 ---
 
@@ -38,14 +51,10 @@ LED · 스위치 · 타이머 · 인터럽트를 가진 AXI4-Lite 슬레이브 �
 
 ## 2. 검증 환경
 
-```
-test (axi_rand_test · axi_timer_test · axi_pipe_test)
- └─ env
-     ├─ agent : sequencer · driver (axi_pipe_driver로 교체 가능) · monitor
-     ├─ scoreboard : RAL(uvm_reg) 예상 모델
-     └─ coverage : covergroup
- DUT + SVA 8개 (bind) : AW/W/B/R 채널 VALID 유지 · 데이터 고정 · BRESP 값
-```
+![UVM structure](images/uvm_structure.png)
+
+- test: `axi_rand_test` · `axi_timer_test` · `axi_pipe_test`
+- SVA 8개: AW/W/B/R 채널 VALID 유지 · 데이터 고정 · BRESP 값
 
 | 확인 대상 | 검사기 |
 |---|---|
@@ -129,7 +138,14 @@ docs/   스펙, 검증 계획, 발표 자료(PDF)
 images/ README 이미지
 ```
 
-## 9. 개발 방식 (AI 활용)
+## 9. 인사이트
+
+- 에러 0은 검증 완료가 아님. 기능 커버리지 100%에서도 assertion 4개는 실제로 한 번도 검사되지 않았음
+- random과 directed는 서로 보완 관계. W1C 버그(B5)는 random이 놓치고 타이머 directed test만 검출
+- 예상 모델은 레지스터 특성을 알아야 함. RO · W1C · 하드웨어가 바꾸는 값을 구분하지 않으면 정상 RTL도 오류로 판단
+- 구조를 나눠 두면 바꾸기 쉬움. factory override로 driver만 교체해 env 수정 없이 새 상황 생성
+
+## 10. 개발 방식 (AI 활용)
 
 RTL과 스크립트는 AI로 작성하고, 검증 코드는 AI가 만든 뼈대와 힌트를 바탕으로 핵심 부분을 직접 채웠습니다.
 
@@ -145,7 +161,7 @@ RTL과 스크립트는 AI로 작성하고, 검증 코드는 AI가 만든 뼈대�
 
 **AI 결과물 확인 방법**: 버그 5종 주입으로 검출 능력 확인, SVA로 프로토콜 확인, URG의 실제 검사 횟수(Real Successes)로 vacuous pass 확인
 
-## 10. 한계와 다음 단계
+## 11. 한계와 다음 단계
 - read 채널도 동시 전송하도록 driver 확장
 - AXI GPIO (PG144) · AXI Timer (PG079) 실제 스펙 기준 재검증
 - 테스트별 커버리지 merge, 타이머 경계값 시나리오 추가
